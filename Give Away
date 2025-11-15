@@ -1,0 +1,44 @@
+options:
+  giveaway_duration: 90
+
+command /startgiveaway:
+  permission: giveaway.start
+  permission message: "§cKamu tidak memiliki izin untuk memulai giveaway."
+  trigger:
+    if {giveaway.active} is true:
+      send "§c§lERROR: §7Giveaway sedang berlangsung! Tunggu sampai selesai." to player
+      play sound "BLOCK_NOTE_BLOCK_BELL" at player
+    else:
+      set {giveaway.active} to true
+      delete {giveaway.players::*}
+      send "§e§lGiveaway Dimulai: §7Ketik §a/joingiveaway §7untuk ikut!" to all players
+      play sound "BLOCK_NOTE_BLOCK_PLING" at all players
+
+command /joingiveaway:
+  permission: giveaway.join
+  permission message: "§cKamu tidak memiliki izin untuk mengikuti giveaway."
+  trigger:
+    if {giveaway.active} is false:
+      send "§c§lERROR: §7Tidak ada giveaway yang aktif saat ini." to player
+      play sound "BLOCK_NOTE_BLOCK_BASS" at player
+    else:
+      add player to {giveaway.players::*}
+      send "§a§lBerhasil: §7Kamu sudah bergabung ke giveaway!" to player
+      play sound "ENTITY_PLAYER_LEVELUP" at player
+
+command /endgiveaway:
+  permission: giveaway.end
+  permission message: "§cKamu tidak memiliki izin untuk mengakhiri giveaway."
+  trigger:
+    if {giveaway.active} is false:
+      send "§c§lERROR: §7Tidak ada giveaway yang sedang berlangsung." to player
+      play sound "BLOCK_NOTE_BLOCK_BELL" at player
+    else:
+      if {giveaway.players::*} is not empty:
+        set {_winner} to random element out of {giveaway.players::*}
+        send "§e§lPemenang Giveaway: §7Giveaway telah berakhir! Pemenangnya adalah §a§l%{_winner}%§7!" to all players
+        play sound "ENTITY_PLAYER_LEVELUP" at all players
+      else:
+        send "§c§lTidak Ada Peserta: §7Tidak ada pemain yang mengikuti giveaway." to all players
+        play sound "BLOCK_NOTE_BLOCK_BASS" at all players
+      set {giveaway.active} to false
